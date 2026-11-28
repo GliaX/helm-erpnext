@@ -57,7 +57,7 @@ ARG GUEST_CHECKOUT_REF=v0.1.2
 ARG DONATIONS_REPO=https://github.com/GliaX/glia-donations
 ARG DONATIONS_REF=v0.3.4
 ARG OPS_REPO=https://github.com/GliaX/glia-ops
-ARG OPS_REF=v0.1.12
+ARG OPS_REF=v0.1.13
 # Per-recipient personalisation for Email Campaigns (GliaX/campaign_personalise).
 # ERPNext renders campaign templates once against the Email Group, so
 # `{{ doc.first_name }}` falls back for every recipient ("Dear Friend").

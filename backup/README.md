@@ -211,3 +211,14 @@ restore the same key or stored secrets (gateway keys) become unreadable.
   better.
 - **Alerting is email only**: if the mail relay is down, the alert is lost.
   A Mattermost webhook as a second channel would help.
+
+## Scheduling note (2026-11-30)
+
+The backup pod must run on the node labelled `glia.workload=erpnext` because it mounts
+the `erpnext` RWO volume alongside the app. That node was 98% CPU-requested (a separate
+`collabora` Helm release asked for 3 CPUs), so the backup pod sat **Pending** for days and
+the health check emailed "newest backup finished 179.5 h ago". Fix: collabora requests
+reduced to 500m/1Gi, backup requests to 50m/256Mi, and the CronJob image pinned to the
+current app tag. If this recurs, check `kubectl describe node` for request pressure on the
+erpnext node before assuming the backup credentials broke.
+

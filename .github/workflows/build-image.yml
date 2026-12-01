@@ -51,10 +51,10 @@ jobs:
             OPS_REPO=https://github.com/GliaX/glia-ops
             OPS_REF=v0.1.13
             CAMPAIGN_PERSONALISE_REPO=https://github.com/GliaX/campaign_personalise
-            CAMPAIGN_PERSONALISE_REF=v0.3.8
+            CAMPAIGN_PERSONALISE_REF=v0.3.9
           push: true
           tags: |
-            ghcr.io/gliax/erpnext:v16.30.0-crm-v1.80.0-emailbuilder5-guestcheckout25-donations11-ops13-paymentsfix1-campaignpers11
+            ghcr.io/gliax/erpnext:v16.30.0-crm-v1.80.0-emailbuilder5-guestcheckout25-donations11-ops13-paymentsfix1-campaignpers12
             ghcr.io/gliax/erpnext:latest-crm
           cache-from: type=gha
           cache-to: type=gha,mode=max

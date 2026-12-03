@@ -221,11 +221,18 @@ with **HTTP 413**, so the backup failed at stage `nextcloud`. The script now fal
 Nextcloud's **chunked upload** (MKCOL + 32 MiB chunks + MOVE into place) whenever a plain
 PUT returns 413/507 — verified with an 881 MB upload plus its Spaces mirror.
 
-Capacity note: with these plan files included, each backup set is ~1.06 GB (99 MB DB +
-119 MB files + 840 MB private). Four runs a day against 14-day local retention would need
-~59 GB on an 8 GB PVC, and 120-day remote retention would need ~500 GB on each copy. The
-plan directory is transient (plans go stale after 30 minutes), so it should be excluded
-from the backup set or relocated outside `private/files` before the next retention cycle.
+Capacity note: with these plan files included, each backup set was ~1.06 GB (99 MB DB +
+119 MB files + 840 MB private). They are now handled as follows:
+
+* the private-files archive is rebuilt without `parallel_plans` (verified: 240 KiB archive,
+  plain upload, both copies verified);
+* plan files older than **2 days** are deleted during the prune stage (the app regenerates
+  plans within its 90-minute window; plans go stale after 30 minutes);
+* a backup set is now ~223 MB (99 MB DB + 119 MB files + 0.24 MB private).
+
+Even at 223 MB/set, 4 runs/day × 14-day local retention ≈ 12.5 GB against an 8 GB PVC.
+Local retention should drop to ~5 days (≈4.5 GB) unless the PVC is resized; 120-day remote
+retention is ≈107 GB per copy with the current image.
 
 ## Scheduling note (2026-11-30)
 

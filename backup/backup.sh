@@ -55,6 +55,22 @@ DB_FILE=$(ls -1t "$BACKUP_DIR"/*-"$SITE_SLUG"-database.sql.gz 2>/dev/null | head
 STAMP=$(basename "$DB_FILE" | sed "s/-$SITE_SLUG-database.sql.gz$//")
 log "backup stamp: $STAMP"
 
+# campaign_personalise keeps rendered parallel-send plans in private/files/parallel_plans;
+# they are regenerable (stale after 30 min) and ballooned the archive to ~840 MB, so the
+# archive is rebuilt without them. Everything else in private/files stays backed up.
+PLAN_DIR="$BENCH/sites/$SITE/private/files/parallel_plans"
+PRIV_TAR="$BACKUP_DIR/$STAMP-$SITE_SLUG-private-files.tar"
+if [ -f "$PRIV_TAR" ]; then
+	NEW_TAR="$PRIV_TAR.new"
+	if tar -cf "$NEW_TAR" --exclude='parallel_plans' -C "$BENCH/sites" "./$SITE/private/files" 2>/dev/null; then
+		mv -f "$NEW_TAR" "$PRIV_TAR"
+		log "private archive rebuilt without campaign plan artefacts"
+	else
+		rm -f "$NEW_TAR"
+		log "WARN could not rebuild private archive; plan artefacts included"
+	fi
+fi
+
 STAGE="verify-local"
 gzip -t "$DB_FILE" || fail "$STAGE" "database dump is not valid gzip"
 for kind in files private-files; do
@@ -124,6 +140,13 @@ fi
 
 # ---- retention on the PVC + Nextcloud -------------------------------------
 STAGE="prune-local"
+PLAN_KEEP_DAYS="${PLAN_KEEP_DAYS:-2}"
+if [ -d "$PLAN_DIR" ]; then
+	PLAN_CUTOFF_MIN=$((PLAN_KEEP_DAYS * 1440))
+	PLAN_COUNT=$(find "$PLAN_DIR" -type f -mmin +"$PLAN_CUTOFF_MIN" 2>/dev/null | wc -l)
+	[ "$PLAN_COUNT" -gt 0 ] && log "pruning $PLAN_COUNT stale campaign plan file(s)"
+	find "$PLAN_DIR" -type f -mmin +"$PLAN_CUTOFF_MIN" -delete 2>/dev/null || true
+fi
 CUTOFF_LOCAL=$(date -d "-$LOCAL_KEEP_DAYS days" +%Y%m%d)
 for FILE in "$BACKUP_DIR"/*-"$SITE_SLUG"-*; do
 	[ -e "$FILE" ] || continue

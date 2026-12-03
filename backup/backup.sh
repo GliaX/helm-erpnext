@@ -69,12 +69,39 @@ STAGE="nextcloud"
 if [ -n "${NC_URL:-}" ] && [ -n "${NC_USER:-}" ] && [ -n "${NC_PASS:-}" ]; then
 	REMOTE_DIR="$NC_URL/remote.php/dav/files/$NC_USER/erpnext-backups/$SITE"
 	curl -fsS -u "$NC_USER:$NC_PASS" -X MKCOL "$REMOTE_DIR/" >/dev/null 2>&1 || true
+	nc_upload() {
+		# Plain PUT, falling back to Nextcloud's chunked upload when a proxy in
+		# front of Nextcloud rejects the body (HTTP 413/507). Chunking also keeps
+		# memory flat for the multi-hundred-MB private-files archive.
+		local file="$1" name="$2" size code uid chunks part i
+		size=$(stat -c %s "$file")
+		code=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 5 \
+			-u "$NC_USER:$NC_PASS" -T "$file" "$REMOTE_DIR/$name")
+		case "$code" in
+			200|201|204) return 0 ;;
+			413|507) ;;
+			*) return 1 ;;
+		esac
+		uid="glia-$(date +%s)-$$"
+		chunks="$NC_URL/remote.php/dav/uploads/$NC_USER/$uid"
+		curl -fsS -u "$NC_USER:$NC_PASS" -X MKCOL "$chunks/" || return 1
+		i=0
+		split -b 33554432 -d -a 4 "$file" "/tmp/glia-chunk-$uid-"
+		for part in /tmp/glia-chunk-$uid-*; do
+			i=$((i + 1))
+			curl -fsS --retry 3 --retry-delay 5 -u "$NC_USER:$NC_PASS" \
+				-T "$part" "$chunks/$(printf '%06d' "$i")" || { rm -f /tmp/glia-chunk-$uid-*; return 1; }
+		done
+		rm -f /tmp/glia-chunk-$uid-*
+		curl -fsS -u "$NC_USER:$NC_PASS" -X MOVE \
+			-H "Destination: $REMOTE_DIR/$name" -H "Overwrite: T" \
+			"$chunks/.file" || return 1
+		return 0
+	}
 	for FILE in "$BACKUP_DIR/$STAMP-$SITE_SLUG-"*; do
 		NAME=$(basename "$FILE")
 		SIZE=$(stat -c %s "$FILE")
-		curl -fsS --retry 5 --retry-delay 5 --retry-all-errors \
-			-u "$NC_USER:$NC_PASS" -T "$FILE" "$REMOTE_DIR/$NAME" \
-			|| fail "$STAGE" "upload failed for $NAME"
+		nc_upload "$FILE" "$NAME" || fail "$STAGE" "upload failed for $NAME"
 		REMOTE_SIZE=$(curl -fsSI -u "$NC_USER:$NC_PASS" "$REMOTE_DIR/$NAME" \
 			| tr -d '\r' | awk 'tolower($1)=="content-length:" {print $2}' | tail -1)
 		[ "$REMOTE_SIZE" = "$SIZE" ] || fail "$STAGE" "size mismatch for $NAME"

@@ -212,6 +212,21 @@ restore the same key or stored secrets (gateway keys) become unreadable.
 - **Alerting is email only**: if the mail relay is down, the alert is lost.
   A Mattermost webhook as a second channel would help.
 
+## Large uploads (2026-12-03)
+
+The private-files archive grew to ~840 MB because `campaign_personalise` keeps its
+rendered parallel-send plans in `sites/<site>/private/files/parallel_plans/` (17 files,
+~841 MB of regenerable campaign artefacts). Nextcloud's proxy rejects bodies that large
+with **HTTP 413**, so the backup failed at stage `nextcloud`. The script now falls back to
+Nextcloud's **chunked upload** (MKCOL + 32 MiB chunks + MOVE into place) whenever a plain
+PUT returns 413/507 — verified with an 881 MB upload plus its Spaces mirror.
+
+Capacity note: with these plan files included, each backup set is ~1.06 GB (99 MB DB +
+119 MB files + 840 MB private). Four runs a day against 14-day local retention would need
+~59 GB on an 8 GB PVC, and 120-day remote retention would need ~500 GB on each copy. The
+plan directory is transient (plans go stale after 30 minutes), so it should be excluded
+from the backup set or relocated outside `private/files` before the next retention cycle.
+
 ## Scheduling note (2026-11-30)
 
 The backup pod must run on the node labelled `glia.workload=erpnext` because it mounts

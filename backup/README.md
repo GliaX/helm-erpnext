@@ -212,15 +212,17 @@ restore the same key or stored secrets (gateway keys) become unreadable.
 - **Alerting is email only**: if the mail relay is down, the alert is lost.
   A Mattermost webhook as a second channel would help.
 
-## CAD->USD exchange rates (2026-12-07)
+## USD/CAD exchange rates (2026-12-07, corrected)
 
-Company currency is USD while the shop sells in CAD. Sales orders had `conversion_rate = 1.0`
-and there were **zero** Currency Exchange records, so invoices would have posted CAD revenue
-1:1 into the USD ledger. Fixed by seeding Bank of Canada daily `FXUSDCAD` rates (956 records)
-and resetting all 580 CAD sales orders, 7 invoices and any CAD payment entries to the rate on
-their own transaction date. A daily CronJob (`erpnext-currency-rates`, 05:15 America/Toronto)
-now materialises the last week of BoC rates; weekends/holidays carry forward the last
-business-day rate. Receipts for USD gifts must still show the CAD-equivalent at the gift date.
+The site has two companies: `Glia` (Canada, base currency **CAD** — the shop and almost all
+data) and `Ministry of Health` (Palestine, base currency USD — separate). An earlier note
+claimed Glia's base was USD and changed CAD sales orders to `conversion_rate ~0.71`; that was
+wrong and has been reverted (CAD documents carry rate 1.0).
+
+The Bank of Canada daily `FXUSDCAD` rates (970 Currency Exchange records) and the daily
+CronJob `erpnext-currency-rates` (05:15 America/Toronto) stay, because USD transactions are
+real: LaunchGood gift history, USD grants/invoices in the Glia company, and the
+CAD-equivalent that CRA donation receipts must show for USD gifts at the gift date.
 
 ## Large uploads (2026-12-03)
 

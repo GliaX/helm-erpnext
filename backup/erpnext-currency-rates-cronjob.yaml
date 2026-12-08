@@ -1,0 +1,51 @@
+# Daily CAD->USD exchange rate materialisation (Bank of Canada, official noon rate).
+# ERPNext's Currency Exchange Settings can fetch rates on demand, but an on-demand fetch
+# leaves no audit trail and can silently fall back to 1.0 offline. This stores the official
+# daily rate so sales orders, invoices and CRA donation receipts have a defensible rate.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: erpnext-currency-rates
+  namespace: erpnext
+  labels:
+    app.kubernetes.io/name: erpnext
+    app.kubernetes.io/component: currency-rates
+spec:
+  schedule: "15 5 * * *"
+  timeZone: "America/Toronto"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 600
+      template:
+        spec:
+          restartPolicy: Never
+          nodeSelector:
+            glia.workload: erpnext
+          securityContext:
+            supplementalGroups: [1000]
+          containers:
+            - name: currency-rates
+              image: ghcr.io/gliax/erpnext:v16.30.0-crm-v1.80.0-emailbuilder5-guestcheckout25-donations11-ops13-paymentsfix1-campaignpers7
+              command:
+                - /home/frappe/frappe-bench/env/bin/python
+                - /opt/glia-rates/currency_rates.py
+              resources:
+                requests: {cpu: 50m, memory: 256Mi}
+                limits: {cpu: "500m", memory: 512Mi}
+              volumeMounts:
+                - name: sites-dir
+                  mountPath: /home/frappe/frappe-bench/sites
+                - name: scripts
+                  mountPath: /opt/glia-rates
+          volumes:
+            - name: sites-dir
+              persistentVolumeClaim:
+                claimName: erpnext
+            - name: scripts
+              configMap:
+                name: erpnext-currency-rates-scripts

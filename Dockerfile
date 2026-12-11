@@ -29,7 +29,7 @@
 #     freshness alert that emails info@glia.org when backups stop.
 #
 # Build (the CI workflow does this on push):
-#   docker build -t ghcr.io/gliax/erpnext:v16.30.0-crm-v1.80.0-emailbuilder5-guestcheckout28-donations11-ops13-paymentsfix1-campaignpers13-checkout3 \
+#   docker build -t ghcr.io/gliax/erpnext:v16.30.0-crm-v1.80.0-emailbuilder5-guestcheckout28-donations11-ops13-paymentsfix1-campaignpers13-checkout4 \
 #     --build-arg CRM_REPO=https://github.com/tareko/crm.git \
 #     --build-arg CRM_BRANCH=fix-assign-to-v1.x \
 #     --build-arg EMAIL_BUILDER_REF=v1.0.4 .
@@ -56,7 +56,7 @@ ARG GUEST_CHECKOUT_REPO=https://github.com/GliaX/glia-guest-checkout
 # whenever the build args are unchanged, so tracking a moving branch silently
 # ships stale app code (that is how 0.0.1 got rebuilt as 0.0.1 after main moved
 # to 0.0.2). Bump this tag to consume a new app release.
-ARG GUEST_CHECKOUT_REF=v0.2.2
+ARG GUEST_CHECKOUT_REF=v0.2.3
 ARG DONATIONS_REPO=https://github.com/GliaX/glia-donations
 ARG DONATIONS_REF=v0.3.4
 ARG OPS_REPO=https://github.com/GliaX/glia-ops
@@ -71,7 +71,7 @@ ARG CAMPAIGN_PERSONALISE_REPO=https://github.com/GliaX/campaign_personalise
 ARG CAMPAIGN_PERSONALISE_REF=v0.3.10
 # Cache-buster: changing this value forces the get-app layers to rebuild even if
 # the pinned refs alone do not invalidate BuildKit/registry cache.
-ENV GLIA_BUILD_REV="2026-12-11-checkout3"
+ENV GLIA_BUILD_REV="2026-12-11-checkout4"
 
 WORKDIR /home/frappe/frappe-bench
 

@@ -45,7 +45,7 @@ jobs:
             WEBSHOP_REPO=https://github.com/tareko/webshop.git
             WEBSHOP_BRANCH=feat/website-item-sold-out-v16
             GUEST_CHECKOUT_REPO=https://github.com/GliaX/glia-guest-checkout
-            GUEST_CHECKOUT_REF=v0.2.3
+            GUEST_CHECKOUT_REF=v0.2.4
             DONATIONS_REPO=https://github.com/GliaX/glia-donations
             DONATIONS_REF=v0.3.4
             OPS_REPO=https://github.com/GliaX/glia-ops
@@ -54,7 +54,7 @@ jobs:
             CAMPAIGN_PERSONALISE_REF=v0.3.10
           push: true
           tags: |
-            ghcr.io/gliax/erpnext:v16.30.0-crm-v1.80.0-emailbuilder5-guestcheckout28-donations11-ops13-paymentsfix1-campaignpers13-checkout4
+            ghcr.io/gliax/erpnext:v16.30.0-crm-v1.80.0-emailbuilder5-guestcheckout28-donations11-ops13-paymentsfix1-campaignpers13-checkout5
             ghcr.io/gliax/erpnext:latest-crm
           cache-from: type=gha
           cache-to: type=gha,mode=max

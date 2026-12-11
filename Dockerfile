@@ -29,7 +29,7 @@
 #     freshness alert that emails info@glia.org when backups stop.
 #
 # Build (the CI workflow does this on push):
-#   docker build -t ghcr.io/gliax/erpnext:v16.30.0-crm-v1.80.0-emailbuilder5-guestcheckout28-donations11-ops13-paymentsfix1-campaignpers13 \
+#   docker build -t ghcr.io/gliax/erpnext:v16.30.0-crm-v1.80.0-emailbuilder5-guestcheckout28-donations11-ops13-paymentsfix1-campaignpers13-soldout1 \
 #     --build-arg CRM_REPO=https://github.com/tareko/crm.git \
 #     --build-arg CRM_BRANCH=fix-assign-to-v1.x \
 #     --build-arg EMAIL_BUILDER_REF=v1.0.4 .
@@ -44,8 +44,11 @@ ARG CRM_BRANCH=fix-assign-to-v1.x
 # published.
 ARG PAYMENTS_REPO=https://github.com/tareko/payments.git
 ARG PAYMENTS_BRANCH=fix/web-form-accept-doctype
-ARG WEBSHOP_REPO=https://github.com/frappe/webshop.git
-ARG WEBSHOP_BRANCH=version-16
+# Webshop from the Glia fork: adds the per-product "Sold Out" flag on Website
+# Item (hide buy buttons + cart guard). Pending upstream: issue frappe/webshop#429,
+# PR #430. Revert REPO to frappe/webshop and BRANCH to version-16 once merged.
+ARG WEBSHOP_REPO=https://github.com/tareko/webshop.git
+ARG WEBSHOP_BRANCH=feat/website-item-sold-out-v16
 ARG EMAIL_BUILDER_REPO=https://github.com/GliaX/glia-email-builder
 ARG EMAIL_BUILDER_REF=v1.0.4
 ARG GUEST_CHECKOUT_REPO=https://github.com/GliaX/glia-guest-checkout
@@ -68,7 +71,7 @@ ARG CAMPAIGN_PERSONALISE_REPO=https://github.com/GliaX/campaign_personalise
 ARG CAMPAIGN_PERSONALISE_REF=v0.3.10
 # Cache-buster: changing this value forces the get-app layers to rebuild even if
 # the pinned refs alone do not invalidate BuildKit/registry cache.
-ENV GLIA_BUILD_REV="2026-12-08-guestcheckout27"
+ENV GLIA_BUILD_REV="2026-12-10-webshop-soldout1"
 
 WORKDIR /home/frappe/frappe-bench
 

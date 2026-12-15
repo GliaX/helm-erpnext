@@ -30,7 +30,7 @@ helm-erpnext/
 
 ```bash
 helm repo add frappe https://helm.erpnext.com
-git clone git@github.com:GliaX/helm-erpnext.git
+git clone git@github.com:GliaX/erpnext-helm.git
 cd helm-erpnext
 helm dep update .                 # fetches the upstream chart into charts/
 
@@ -134,7 +134,7 @@ symbols, so CRM runs natively. The image still carries the fork's `_add` fix
 which it can switch to vanilla `frappe/crm`.
 
 The Shopify→ERPNext donation sync can target either CRM (`CRM Contact`) or
-ERPNext core (`Customer`/`Contact`/`Address`). See `GliaX/glia-shopify-erpnext`.
+ERPNext core (`Customer`/`Contact`/`Address`). See `GliaX/erpnext-shopify-migration`.
 
 ### Operational notes
 
@@ -158,7 +158,7 @@ ERPNext core (`Customer`/`Contact`/`Address`). See `GliaX/glia-shopify-erpnext`.
 
 This adds a block-based WYSIWYG email editor for donor communications modelled on
 EveryAction's drag-and-drop **Targeted Email** builder. The app lives in its own
-repository, [`GliaX/glia-email-builder`](https://github.com/GliaX/glia-email-builder),
+repository, [`GliaX/erpnext-glia-email-builder`](https://github.com/GliaX/erpnext-glia-email-builder),
 under the **AGPL-3.0-or-later** license. The Dockerfile fetches the pinned
 release tag (`v1.0.4`) with `bench get-app`; bump `EMAIL_BUILDER_REF` to consume
 a new app release. App tests and releases live in that repository.
@@ -217,7 +217,7 @@ falls back for every recipient ("Dear Friend"). The app overrides `Email Queue`,
 re-renders each campaign message against its Contact and bakes a signed
 per-recipient unsubscribe URL.
 
-- Repo: <https://github.com/GliaX/campaign_personalise> (MIT), pinned in the image
+- Repo: <https://github.com/GliaX/erpnext-campaign-personalise> (MIT), pinned in the image
   via `CAMPAIGN_PERSONALISE_REF`.
 - Upstream issue: <https://github.com/frappe/erpnext/issues/69657> (asks whether
   maintainers want a PR or prefer the app).

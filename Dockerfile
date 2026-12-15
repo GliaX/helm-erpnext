@@ -16,62 +16,62 @@
 #     skips storefront publishing. Depends on the Payments app.
 #   * Payments (frappe/payments, version-16) — payment gateway plumbing,
 #     extracted from core frappe in v15+. Required by Webshop.
-#   * Glia Email Builder (GliaX/glia-email-builder) — the block-based WYSIWYG
+#   * Glia Email Builder (GliaX/erpnext-glia-email-builder) — the block-based WYSIWYG
 #     donor email builder. Fetched from its own repository and pinned to a tag.
-#   * Glia Guest Checkout (GliaX/glia-guest-checkout) — cookie-scoped guest cart
+#   * Glia Guest Checkout (GliaX/erpnext-glia-guest-checkout) — cookie-scoped guest cart
 #     and checkout that creates Sales Order + Payment Request without login.
 #     Pinned to a release tag (GUEST_CHECKOUT_REF); bump it to ship a new app
 #     version, because the get-app layer is otherwise reused from cache.
-#   * Glia Donations (GliaX/glia-donations) — recurring monthly gifts via Stripe
+#   * Glia Donations (GliaX/erpnext-glia-donations) — recurring monthly gifts via Stripe
 #     Billing; a signed webhook writes a Donation record for each paid invoice.
 #     Also pinned to a tag (DONATIONS_REF) for the same cache reason.
-#   * Glia Ops (GliaX/glia-ops) — scheduler health checks, currently the backup
+#   * Glia Ops (GliaX/erpnext-glia-ops) — scheduler health checks, currently the backup
 #     freshness alert that emails info@glia.org when backups stop.
 #
 # Build (the CI workflow does this on push):
-#   docker build -t ghcr.io/gliax/erpnext:v16.30.0-crm-v1.80.0-emailbuilder5-guestcheckout28-donations11-ops15-paymentsfix1-campaignpers13-checkout13 \
-#     --build-arg CRM_REPO=https://github.com/GliaX/crm \
+#   docker build -t ghcr.io/gliax/erpnext:v16.30.0-crm-v1.80.0-emailbuilder5-guestcheckout28-donations11-ops15-paymentsfix1-campaignpers13-checkout14 \
+#     --build-arg CRM_REPO=https://github.com/GliaX/erpnext-crm \
 #     --build-arg CRM_BRANCH=fix-assign-to-v1.x \
 #     --build-arg EMAIL_BUILDER_REF=v1.0.4 .
 FROM frappe/erpnext:v16.30.0
 
-ARG CRM_REPO=https://github.com/GliaX/crm
+ARG CRM_REPO=https://github.com/GliaX/erpnext-crm
 ARG CRM_BRANCH=fix-assign-to-v1.x
 # Payments from the Glia fork: guest web form submissions must bind to the Web
 # Form's own DocType, not the client-supplied `data.doctype`. Pending upstream:
 # issue frappe/payments#276, PR #310 (minimal) and #308 (fuller rewrite). Revert
 # the REPO to frappe/payments and BRANCH to version-16 once a fixed release is
 # published.
-ARG PAYMENTS_REPO=https://github.com/GliaX/payments
+ARG PAYMENTS_REPO=https://github.com/GliaX/erpnext-payments
 ARG PAYMENTS_BRANCH=fix/web-form-accept-doctype
 # Webshop from the Glia fork: adds the per-product "Sold Out" flag on Website
 # Item (hide buy buttons + cart guard). Pending upstream: issue frappe/webshop#429,
 # PR #430. Revert REPO to frappe/webshop and BRANCH to version-16 once merged.
-ARG WEBSHOP_REPO=https://github.com/GliaX/webshop
+ARG WEBSHOP_REPO=https://github.com/GliaX/erpnext-webshop
 ARG WEBSHOP_BRANCH=feat/website-item-sold-out-v16
-ARG EMAIL_BUILDER_REPO=https://github.com/GliaX/glia-email-builder
+ARG EMAIL_BUILDER_REPO=https://github.com/GliaX/erpnext-glia-email-builder
 ARG EMAIL_BUILDER_REF=v1.0.4
-ARG GUEST_CHECKOUT_REPO=https://github.com/GliaX/glia-guest-checkout
+ARG GUEST_CHECKOUT_REPO=https://github.com/GliaX/erpnext-glia-guest-checkout
 # Pinned to a release tag, not `main`: Docker reuses the cached get-app layer
 # whenever the build args are unchanged, so tracking a moving branch silently
 # ships stale app code (that is how 0.0.1 got rebuilt as 0.0.1 after main moved
 # to 0.0.2). Bump this tag to consume a new app release.
 ARG GUEST_CHECKOUT_REF=v0.2.8
-ARG DONATIONS_REPO=https://github.com/GliaX/glia-donations
+ARG DONATIONS_REPO=https://github.com/GliaX/erpnext-glia-donations
 ARG DONATIONS_REF=v0.3.4
-ARG OPS_REPO=https://github.com/GliaX/glia-ops
+ARG OPS_REPO=https://github.com/GliaX/erpnext-glia-ops
 ARG OPS_REF=v0.1.15
-# Per-recipient personalisation for Email Campaigns (GliaX/campaign_personalise).
+# Per-recipient personalisation for Email Campaigns (GliaX/erpnext-campaign-personalise).
 # ERPNext renders campaign templates once against the Email Group, so
 # `{{ doc.first_name }}` falls back for every recipient ("Dear Friend").
 # The app overrides Email Queue and re-renders each campaign message against
 # its Contact, baking a signed per-recipient unsubscribe URL. Upstream issue:
 # frappe/erpnext#69657. Bump the tag to consume a new release.
-ARG CAMPAIGN_PERSONALISE_REPO=https://github.com/GliaX/campaign_personalise
+ARG CAMPAIGN_PERSONALISE_REPO=https://github.com/GliaX/erpnext-campaign-personalise
 ARG CAMPAIGN_PERSONALISE_REF=v0.3.10
 # Cache-buster: changing this value forces the get-app layers to rebuild even if
 # the pinned refs alone do not invalidate BuildKit/registry cache.
-ENV GLIA_BUILD_REV="2026-12-14-checkout13"
+ENV GLIA_BUILD_REV="2026-12-15-checkout14"
 
 WORKDIR /home/frappe/frappe-bench
 
@@ -92,19 +92,19 @@ RUN bench get-app "${WEBSHOP_REPO}" --branch "${WEBSHOP_BRANCH}"
 # EMAIL_BUILDER_REF to consume a new release. This does not touch site data.
 RUN bench get-app "${EMAIL_BUILDER_REPO}" --branch "${EMAIL_BUILDER_REF}"
 
-# Guest checkout app (GliaX/glia-guest-checkout). Adds Guest Cart doctypes and
+# Guest checkout app (GliaX/erpnext-glia-guest-checkout). Adds Guest Cart doctypes and
 # /guest_cart + /guest_order pages; depends on webshop + payments.
 RUN bench get-app "${GUEST_CHECKOUT_REPO}" --branch "${GUEST_CHECKOUT_REF}"
 
-# Recurring donations app (GliaX/glia-donations). Depends on payments; writes
+# Recurring donations app (GliaX/erpnext-glia-donations). Depends on payments; writes
 # Donation records from Stripe subscription invoices.
 RUN bench get-app "${DONATIONS_REPO}" --branch "${DONATIONS_REF}"
 
-# Operational health checks (GliaX/glia-ops): scheduler job that alerts when the
+# Operational health checks (GliaX/erpnext-glia-ops): scheduler job that alerts when the
 # backup CronJob stops delivering. Small, dependency-free.
 RUN bench get-app "${OPS_REPO}" --branch "${OPS_REF}"
 
-# Per-recipient Email Campaign personalisation (GliaX/campaign_personalise).
+# Per-recipient Email Campaign personalisation (GliaX/erpnext-campaign-personalise).
 RUN bench get-app "${CAMPAIGN_PERSONALISE_REPO}" --branch "${CAMPAIGN_PERSONALISE_REF}" --skip-assets
 
 # In a siteless image build, `bench get-app` does not always register the app in

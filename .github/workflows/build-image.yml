@@ -38,23 +38,23 @@ jobs:
           context: .
           file: ./Dockerfile
           build-args: |
-            CRM_REPO=https://github.com/GliaX/crm
+            CRM_REPO=https://github.com/GliaX/erpnext-crm
             CRM_BRANCH=fix-assign-to-v1.x
-            PAYMENTS_REPO=https://github.com/GliaX/payments
+            PAYMENTS_REPO=https://github.com/GliaX/erpnext-payments
             PAYMENTS_BRANCH=fix/web-form-accept-doctype
-            WEBSHOP_REPO=https://github.com/GliaX/webshop
+            WEBSHOP_REPO=https://github.com/GliaX/erpnext-webshop
             WEBSHOP_BRANCH=feat/website-item-sold-out-v16
-            GUEST_CHECKOUT_REPO=https://github.com/GliaX/glia-guest-checkout
+            GUEST_CHECKOUT_REPO=https://github.com/GliaX/erpnext-glia-guest-checkout
             GUEST_CHECKOUT_REF=v0.2.8
-            DONATIONS_REPO=https://github.com/GliaX/glia-donations
+            DONATIONS_REPO=https://github.com/GliaX/erpnext-glia-donations
             DONATIONS_REF=v0.3.4
-            OPS_REPO=https://github.com/GliaX/glia-ops
+            OPS_REPO=https://github.com/GliaX/erpnext-glia-ops
             OPS_REF=v0.1.15
-            CAMPAIGN_PERSONALISE_REPO=https://github.com/GliaX/campaign_personalise
+            CAMPAIGN_PERSONALISE_REPO=https://github.com/GliaX/erpnext-campaign-personalise
             CAMPAIGN_PERSONALISE_REF=v0.3.10
           push: true
           tags: |
-            ghcr.io/gliax/erpnext:v16.30.0-crm-v1.80.0-emailbuilder5-guestcheckout28-donations11-ops15-paymentsfix1-campaignpers13-checkout13
+            ghcr.io/gliax/erpnext:v16.30.0-crm-v1.80.0-emailbuilder5-guestcheckout28-donations11-ops15-paymentsfix1-campaignpers13-checkout14
             ghcr.io/gliax/erpnext:latest-crm
           cache-from: type=gha
           cache-to: type=gha,mode=max

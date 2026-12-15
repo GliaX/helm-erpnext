@@ -49,7 +49,7 @@ health check *where* it broke.
 ## 2. Alerting
 
 The backup job cannot alert about its own failure, so the check is out-of-band:
-the **`glia_ops`** app (<https://github.com/GliaX/glia-ops>) runs a Frappe
+the **`glia_ops`** app (<https://github.com/GliaX/erpnext-glia-ops>) runs a Frappe
 scheduler job (`glia_ops.backups.daily_check`) that reads the marker and emails
 `info@glia.org` when it is:
 
